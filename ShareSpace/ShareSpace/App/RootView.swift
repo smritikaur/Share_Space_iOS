@@ -17,7 +17,8 @@ struct RootView: View {
     var body: some View {
         Group {
             if isSignedIn {
-                MainTabView()
+//                MainTabView()
+                CreateListing()
             } else if !hasFinishedOnboarding {
                 WalkThroughView {
                     hasFinishedOnboarding = true

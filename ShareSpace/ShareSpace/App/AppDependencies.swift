@@ -12,6 +12,10 @@ nonisolated struct AppDependencies: Sendable {
     static let preview = AppDependencies()
 }
 
+/**
+ This makes the toolbox available through out SwiftUI's environment using @Environment
+ @Entry is a macro that creates custom environment key
+ */
 extension EnvironmentValues {
     /// Defaults to `.preview` so previews never touch real services by accident.
     /// The app injects `.live` explicitly at the root.
