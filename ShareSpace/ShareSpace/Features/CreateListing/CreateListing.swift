@@ -1,10 +1,3 @@
-//
-//  createListing.swift
-//  ShareSpace
-//
-//  Created by Apple on 17/11/26.
-//
-
 import SwiftUI
 import PhotosUI
 
@@ -28,14 +21,24 @@ struct CreateListing: View {
     ]
     @State var selectedDelivery: DeliveryOptions? = nil
     @State private var photos: [UIImage?] =  [nil, nil, nil]
-    
+    @State private var selectedSlot: Int?
+    @State private var showSourceDialog = false
+    @State private var showGallery = false
+    @State private var showCamera = false
+    @State private var pickerItem: PhotosPickerItem?
     
     var body: some View {
         ScrollView {
             VStack(alignment: .leading) {
                 HStack {
                     ForEach(photos.indices, id: \.self){ index in
-                        PhotoSlotView()
+                        Button {
+                            selectedSlot = index
+                            showSourceDialog = true
+                            debugPrint("Button tapped at index \(String(describing: selectedSlot))")
+                        } label: {
+                            PhotoSlotView(image: photos[index])
+                        }
                     }
                 }
                 
@@ -81,6 +84,36 @@ struct CreateListing: View {
                 }
             }.padding()
         }
+        
+        .confirmationDialog("Add Photo", isPresented: $showSourceDialog, titleVisibility: .visible) {
+            if UIImagePickerController.isSourceTypeAvailable(.camera)
+            {
+                Button("Camera") {
+                    showCamera = true
+                }
+            }
+            Button("Gallery"){
+                showGallery = true
+            }
+            Button("Cancel", role: .cancel) {
+                selectedSlot = nil
+            }
+        }
+        ///.photosPicker - opens the image gallery
+        .photosPicker(isPresented: $showGallery, selection: $pickerItem, matching: .images)
+        /// .onChange allows to pick different image
+        /// It takes the picked photo, loads it, turns it into an image and puts it in the right box.
+        .onChange(of: pickerItem) { _, newItem in
+            guard let newItem, let slot = selectedSlot else {return}
+            Task{
+                if let data = try? await newItem.loadTransferable(type: Data.self),
+                   let image = UIImage(data: data){
+                    photos[slot] = image
+                }
+                pickerItem = nil
+            }
+        }
+        
     }
 }
 
